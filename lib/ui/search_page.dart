@@ -1,8 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../data/bible_loader.dart';
 import '../data/book_names.dart';
 import 'reader_page.dart';
+import 'theme_art.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -113,7 +114,9 @@ class _SearchPageState extends State<SearchPage> {
             const SizedBox(height: 12),
             Expanded(
               child: results.isEmpty
-                  ? const Center(child: Text('Digite algo para buscar.'))
+                  ? ThemeEmpty(controller.text.trim().isEmpty
+                      ? 'Digite algo para buscar.'
+                      : 'Nenhum resultado. Tente outra palavra.')
                   : ListView.builder(
                       itemCount: results.length,
                       itemBuilder: (context, index) {

@@ -1,6 +1,10 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+import 'app_theme.dart';
+import 'theme_art.dart';
+import '../data/bible_loader.dart';
+import 'reader_page.dart';
 
 class DailyVerseCard extends StatefulWidget {
   const DailyVerseCard({super.key});
@@ -90,152 +94,133 @@ class _DailyVerseCardState extends State<DailyVerseCard> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final key = AppTheme.keyOf(context);
+    final ink =
+        key == AppTheme.adventure ? const Color(0xFFFFF8E8) : AppTheme.ink(key);
     final verse = _verses[_verseIndex];
-    final photo = _photos[_photoIndex];
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
-      child: Stack(
-        children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-                final cacheWidth =
-                    (constraints.maxWidth * devicePixelRatio).round();
-                final cacheHeight =
-                    (constraints.maxHeight * devicePixelRatio).round();
-
-                return Image.asset(
-                  photo,
-                  fit: BoxFit.cover,
-                  cacheWidth: cacheWidth > 0 ? cacheWidth : null,
-                  cacheHeight: cacheHeight > 0 ? cacheHeight : null,
-                  errorBuilder: (context, error, stack) {
-                    // Fallback premium + mostra o caminho que falhou (ajuda demais no debug)
-                    return Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            cs.primary.withValues(alpha: 0.18),
-                            cs.tertiary.withValues(alpha: 0.12),
-                          ],
-                        ),
-                      ),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.image_not_supported_outlined,
-                                  size: 34, color: cs.primary),
-                              const SizedBox(height: 10),
-                              Text(
-                                'Imagem não encontrada',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    color: cs.onSurface),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                photo,
-                                textAlign: TextAlign.center,
-                                style:
-                                    TextStyle(fontSize: 12, color: cs.outline),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-
-          // Gradiente pra legibilidade (premium)
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.12),
-                    Colors.black.withValues(alpha: 0.62),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Conteúdo CENTRALIZADO
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
+    if ([AppTheme.classic, AppTheme.editorial, AppTheme.reading]
+        .contains(key)) {
+      final editorial = key == AppTheme.editorial;
+      final fg = editorial
+          ? const Color(0xFFFFF6E9)
+          : Theme.of(context).colorScheme.onSurface;
+      final content = Padding(
+          padding: const EdgeInsets.all(16),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Verso do dia',
+                style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
+            Text(verse['text']!,
+                style: TextStyle(
+                    color: fg,
+                    fontSize: 26,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: key == AppTheme.classic ? 'serif' : null)),
+            const SizedBox(height: 16),
+            Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  // Chip centralizado
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.26),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.20)),
-                    ),
-                    child: const Text(
-                      'Verso do dia',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  Text(
-                    verse['text'] ?? '',
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      height: 1.25,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  Text(
-                    verse['ref'] ?? '',
-                    textAlign: TextAlign.center,
+                  Text(verse['ref']!,
+                      style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
+                  TextButton.icon(
+                      onPressed: () => _readChapter(context),
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('Ler capítulo'),
+                      style: TextButton.styleFrom(foregroundColor: fg)),
+                ]),
+          ]));
+      if (editorial)
+        return ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(children: [
+              const Positioned.fill(
+                  child: ThemeArt(themeKey: AppTheme.classic)),
+              Positioned.fill(
+                  child:
+                      ColoredBox(color: Colors.black.withValues(alpha: .68))),
+              content,
+            ]));
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (key == AppTheme.classic)
+          const ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(18)),
+              child: SizedBox(
+                  height: 180, child: ThemeArt(themeKey: AppTheme.classic))),
+        Container(
+            decoration: BoxDecoration(
+                color: key == AppTheme.reading
+                    ? Theme.of(context).colorScheme.surfaceContainerHighest
+                    : null,
+                borderRadius: BorderRadius.circular(20)),
+            child: content),
+      ]);
+    }
+    return Container(
+        decoration: BoxDecoration(
+            color: AppTheme.hero(key), borderRadius: BorderRadius.circular(22)),
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Verso do dia',
+              style: TextStyle(
+                  color: ink, fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(
+                flex: 6,
+                child: Text(verse['text']!,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+                        color: ink,
+                        fontSize: 23,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800))),
+            const SizedBox(width: 8),
+            const Expanded(
+                flex: 5, child: SizedBox(height: 156, child: ThemeArt())),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+                child: Text(verse['ref']!,
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w700))),
+            IconButton.filled(
+                tooltip: 'Ler capítulo',
+                style: IconButton.styleFrom(
+                    backgroundColor: key == AppTheme.adventure
+                        ? const Color(0xFFFFB55C)
+                        : AppTheme.primaryForKey(key),
+                    foregroundColor: key == AppTheme.adventure
+                        ? AppTheme.ink(key)
+                        : Colors.white),
+                onPressed: () async {
+                  final data = await BibleLoader.loadFromAssets(
+                      'assets/biblia/nvi.json');
+                  final books = ['sl', 'pv', 'fp', 'jo', 'is', 'mt'];
+                  final chapters = [23, 3, 4, 3, 41, 11];
+                  if (!context.mounted) return;
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => ReaderPage(
+                          data: data,
+                          book: books[_verseIndex].toUpperCase(),
+                          chapter: chapters[_verseIndex])));
+                },
+                icon: const Icon(Icons.arrow_forward)),
+          ]),
+        ]));
+  }
+
+  Future<void> _readChapter(BuildContext context) async {
+    final data = await BibleLoader.loadFromAssets('assets/biblia/nvi.json');
+    final books = ['sl', 'pv', 'fp', 'jo', 'is', 'mt'];
+    final chapters = [23, 3, 4, 3, 41, 11];
+    if (!context.mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ReaderPage(
+            data: data,
+            book: books[_verseIndex].toUpperCase(),
+            chapter: chapters[_verseIndex])));
   }
 }

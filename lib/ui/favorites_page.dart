@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 
 import '../data/bible_loader.dart';
 import '../data/book_names.dart';
 import 'reader_page.dart';
+import 'theme_art.dart';
 
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
@@ -83,7 +84,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     if (keys.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Favoritos')),
-        body: const Center(child: Text('Nenhum favorito ainda.')),
+        body: const ThemeEmpty('Nenhum favorito ainda.'),
       );
     }
 
@@ -117,7 +118,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ReaderPage(data: d, book: book, chapter: chapter),
+                    builder: (_) =>
+                        ReaderPage(data: d, book: book, chapter: chapter),
                   ),
                 );
               },

@@ -42,6 +42,8 @@ class _ReaderPageState extends State<ReaderPage> {
     settings = Hive.box('settings');
 
     _currentChapter = widget.chapter;
+    settings.put('lastBook', widget.book);
+    settings.put('lastChapter', widget.chapter);
     _pageController = PageController(initialPage: _currentChapter - 1);
   }
 
@@ -61,6 +63,12 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final chapters = widget.data.chaptersOf(widget.book);
     final immersive = settings.get('immersiveReader') == true;
@@ -69,7 +77,10 @@ class _ReaderPageState extends State<ReaderPage> {
       body: PageView.builder(
         controller: _pageController,
         itemCount: chapters.length,
-        onPageChanged: (index) => setState(() => _currentChapter = index + 1),
+        onPageChanged: (index) {
+          setState(() => _currentChapter = index + 1);
+          settings.put('lastChapter', _currentChapter);
+        },
         itemBuilder: (context, index) {
           final chapter = index + 1;
           return _ChapterView(
@@ -131,6 +142,7 @@ class _ChapterView extends StatefulWidget {
 class _ChapterViewState extends State<_ChapterView> {
   late final ScrollController _controller;
   Timer? _debounce;
+  double _lastOffset = 0;
 
   @override
   void initState() {
@@ -138,22 +150,24 @@ class _ChapterViewState extends State<_ChapterView> {
     _controller = ScrollController(
       initialScrollOffset: widget.readScrollOffset(widget.chapter),
     );
+    _lastOffset = widget.readScrollOffset(widget.chapter);
     _controller.addListener(_onScroll);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
-    widget.saveScrollOffset(widget.chapter, _controller.offset);
+    widget.saveScrollOffset(widget.chapter, _lastOffset);
     _controller.removeListener(_onScroll);
     _controller.dispose();
     super.dispose();
   }
 
   void _onScroll() {
+    if (_controller.hasClients) _lastOffset = _controller.offset;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 220), () {
-      widget.saveScrollOffset(widget.chapter, _controller.offset);
+      widget.saveScrollOffset(widget.chapter, _lastOffset);
     });
   }
 
@@ -190,7 +204,7 @@ class _ChapterViewState extends State<_ChapterView> {
               border: Border.all(
                 color: highlightColor != null
                     ? highlightColor.withOpacity(0.45)
-                    : cs.outlineVariant.withOpacity(0.25),
+                    : Colors.transparent,
               ),
             ),
             child: Column(
@@ -382,8 +396,9 @@ class _ChapterViewState extends State<_ChapterView> {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (_) {
-        return Padding(
+        return SingleChildScrollView(
           padding: const EdgeInsets.all(18),
           child: Wrap(
             runSpacing: 14,

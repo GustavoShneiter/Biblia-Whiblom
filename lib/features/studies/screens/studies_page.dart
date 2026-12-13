@@ -3,6 +3,7 @@ import 'package:hive/hive.dart';
 
 import '../../../ui/app_theme.dart';
 import '../../../ui/glass.dart';
+import '../../../ui/theme_art.dart';
 import '../controllers/studies_controller.dart';
 import '../repositories/studies_repository.dart';
 import '../services/studies_storage_service.dart';
@@ -50,19 +51,8 @@ class _StudiesPageState extends State<StudiesPage> {
         (settings.get(AppTheme.kThemeKey) ?? AppTheme.brownWhite).toString();
     final primary = AppTheme.primaryForKey(themeKey);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = isDark
-        ? BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                primary.withValues(alpha: 0.26),
-                const Color(0xFF0B0F19),
-                primary.withValues(alpha: 0.16),
-              ],
-            ),
-          )
-        : const BoxDecoration(color: Colors.white);
+    final background =
+        BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor);
     final lightGlassGradient = [
       Colors.white.withValues(alpha: 0.78),
       primary.withValues(alpha: 0.16),
@@ -95,9 +85,10 @@ class _StudiesPageState extends State<StudiesPage> {
                       padding: const EdgeInsets.symmetric(vertical: 26),
                       child: Column(
                         children: [
-                          Icon(Icons.auto_stories,
-                              size: 42,
-                              color: Theme.of(context).colorScheme.primary),
+                          const SizedBox(
+                              width: 150,
+                              height: 110,
+                              child: ThemeArt(subject: 'study')),
                           const SizedBox(height: 12),
                           const Text(
                             'Nenhum estudo criado ainda.',

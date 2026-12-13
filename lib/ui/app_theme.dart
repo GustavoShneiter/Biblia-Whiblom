@@ -1,219 +1,175 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 
 class AppTheme {
-  static const String kThemeKey = 'themeKey';
-
-  static const String brownWhite = 'brown_white';
-  static const String redWhite = 'red_white';
-  static const String greenWhite = 'green_white';
-  static const String blueWhite = 'blue_white';
-  static const String liquidGlass = 'liquid_glass';
-  static const String premiumGold = 'premium_gold';
-  static const String premiumDiamond = 'premium_diamond';
-
-  static ThemeData lightFromKey(String key) {
-    return _lightSeed(key);
-  }
-
-  static ThemeData darkFromKey(String key) {
-    return _darkSeed(key);
+  static const kThemeKey = 'themeKey';
+  static const illustrated = 'ilustrada';
+  static const garden = 'jardim';
+  static const adventure = 'aventura';
+  static const classic = 'classica';
+  static const editorial = 'editorial';
+  static const reading = 'leitura';
+  static const brownWhite = illustrated;
+  static String normalize(String? key) => [
+        illustrated,
+        garden,
+        adventure,
+        classic,
+        editorial,
+        reading
+      ].contains(key)
+          ? key!
+          : illustrated;
+  static Future<void> migrate(Box settings) async {
+    final value = normalize(settings.get(kThemeKey)?.toString());
+    if (settings.get(kThemeKey) != value) await settings.put(kThemeKey, value);
   }
 
   static List<Map<String, String>> themeOptions() => const [
-        {'key': brownWhite, 'name': 'Marrom Premium'},
-        {'key': redWhite, 'name': 'Vermelho Clássico'},
-        {'key': greenWhite, 'name': 'Verde Esperança'},
-        {'key': blueWhite, 'name': 'Azul Sereno'},
+        {'key': illustrated, 'name': 'Ilustrada'},
+        {'key': garden, 'name': 'Jardim'},
+        {'key': adventure, 'name': 'Aventura'},
+        {'key': classic, 'name': 'Clássica'},
+        {'key': editorial, 'name': 'Editorial'},
+        {'key': reading, 'name': 'Leitura'},
       ];
-
-  static List<Map<String, String>> premiumThemeOptions() => const [
-        {
-          'key': liquidGlass,
-          'name': 'iPhone Liquid Glass',
-          'subtitle': 'Transparência, luz e azul-ciano',
-        },
-        {
-          'key': premiumGold,
-          'name': 'Premium Gold Edition',
-          'subtitle': 'Preto ou branco com detalhes em ouro',
-        },
-        {
-          'key': premiumDiamond,
-          'name': 'Premium Diamond Edition',
-          'subtitle': 'Azul profundo com brilho de diamante',
-        },
-      ];
-
-  static Color primaryForKey(String key) {
-    switch (key) {
-      case redWhite:
-        return const Color(0xFFB42318);
-      case greenWhite:
-        return const Color(0xFF1B7F4B);
-      case blueWhite:
-        return const Color(0xFF2563EB);
-      case liquidGlass:
-        return const Color(0xFF28B9E6);
-      case premiumGold:
-        return const Color(0xFFD8A84E);
-      case premiumDiamond:
-        return const Color(0xFF79B8FF);
-      case brownWhite:
-      default:
-        return const Color(0xFF7A4E2D);
-    }
-  }
-
-  static Color backgroundForKey(String key, Brightness brightness) {
-    if (brightness == Brightness.light) {
-      switch (key) {
-        case liquidGlass:
-          return const Color(0xFFF4FBFD);
-        case premiumGold:
-          return const Color(0xFFFCFAF5);
-        case premiumDiamond:
-          return const Color(0xFFF5FAFF);
-        default:
-          return Colors.white;
-      }
-    }
-
-    switch (key) {
-      case liquidGlass:
-        return const Color(0xFF08171D);
-      case premiumGold:
-        return const Color(0xFF11100D);
-      case premiumDiamond:
-        return const Color(0xFF071321);
-      default:
-        return const Color(0xFF0B0F19);
-    }
-  }
-
-  // Gradiente bem sutil de fundo (pra o blur "pegar" e ficar com cara de bolha)
-  static List<Color> backgroundGradientForKey(
-      String key, Brightness brightness) {
-    final p = primaryForKey(key);
-
-    if (brightness == Brightness.light) {
-      return [
-        p.withOpacity(0.10),
-        Colors.white,
-        p.withOpacity(0.06),
-      ];
-    } else {
-      return [
-        p.withOpacity(0.20),
-        const Color(0xFF0B0F19),
-        p.withOpacity(0.12),
-      ];
-    }
-  }
-
-  // Gradiente sutil do próprio glass card (muda por tema)
-  static List<Color> glassGradientForKey(String key, Brightness brightness) {
-    final p = primaryForKey(key);
-
-    if (brightness == Brightness.light) {
-      return [
-        Colors.white.withOpacity(0.64),
-        p.withOpacity(0.10),
-      ];
-    } else {
-      return [
-        Colors.white.withOpacity(0.10),
-        p.withOpacity(0.14),
-      ];
-    }
-  }
-
-  static ThemeData _lightSeed(String key) {
-    final seed = primaryForKey(key);
-    final cs =
-        ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light);
-
+  static Color primaryForKey(String key) => switch (normalize(key)) {
+        classic || reading => const Color(0xFF304F43),
+        editorial => const Color(0xFFA54E30),
+        garden => const Color(0xFF355F49),
+        adventure => const Color(0xFF354DA4),
+        _ => const Color(0xFFA63D28),
+      };
+  static Color backgroundForKey(String key, Brightness b) =>
+      b == Brightness.dark
+          ? switch (normalize(key)) {
+              garden => const Color(0xFF17241D),
+              adventure => const Color(0xFF141D36),
+              _ => const Color(0xFF27221E)
+            }
+          : switch (normalize(key)) {
+              classic => const Color(0xFFF7F2E8),
+              editorial => const Color(0xFFFCF9F4),
+              reading => const Color(0xFFF3F6F0),
+              garden => const Color(0xFFFAF8EF),
+              adventure => const Color(0xFFF7F8FF),
+              _ => const Color(0xFFFFFAF3)
+            };
+  static Color hero(String key) => switch (normalize(key)) {
+        classic || reading => const Color(0xFFE2EADF),
+        editorial => const Color(0xFF302720),
+        garden => const Color(0xFFE0EBD6),
+        adventure => const Color(0xFF354DA4),
+        _ => const Color(0xFFFFDF83)
+      };
+  static Color ink(String key) => switch (normalize(key)) {
+        classic || reading => const Color(0xFF2C4538),
+        garden => const Color(0xFF213C2F),
+        adventure => const Color(0xFF1D2956),
+        _ => const Color(0xFF2B241F)
+      };
+  static Color panel(String key, {bool secondary = false}) => secondary
+      ? switch (normalize(key)) {
+          classic || reading => const Color(0xFFF1E5D7),
+          editorial => const Color(0xFFF2E0D3),
+          garden => const Color(0xFFF7E3D3),
+          adventure => const Color(0xFFFFE7C0),
+          _ => const Color(0xFFF7D5C6)
+        }
+      : switch (normalize(key)) {
+          classic || reading => const Color(0xFFDFE7DC),
+          editorial => const Color(0xFFEDE2D8),
+          garden => const Color(0xFFDCE8D3),
+          adventure => const Color(0xFFD9E2FC),
+          _ => const Color(0xFFE4DAF5)
+        };
+  static String keyOf(BuildContext context) =>
+      Theme.of(context).extension<ThemeIdentity>()?.key ?? illustrated;
+  static List<Color> backgroundGradientForKey(String key, Brightness b) =>
+      List.filled(2, backgroundForKey(key, b));
+  static List<Color> glassGradientForKey(String key, Brightness b) =>
+      List.filled(
+          2, b == Brightness.dark ? backgroundForKey(key, b) : panel(key));
+  static ThemeData lightFromKey(String key) =>
+      _build(normalize(key), Brightness.light);
+  static ThemeData darkFromKey(String key) =>
+      _build(normalize(key), Brightness.dark);
+  static ThemeData _build(String key, Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final bg = backgroundForKey(key, brightness);
+    final fg = dark ? const Color(0xFFF8F2E8) : ink(key);
+    final cs = ColorScheme.fromSeed(
+            seedColor: primaryForKey(key), brightness: brightness)
+        .copyWith(
+      primary: dark ? panel(key) : primaryForKey(key),
+      onPrimary: dark ? ink(key) : Colors.white,
+      primaryContainer: panel(key),
+      onPrimaryContainer: ink(key),
+      secondaryContainer: panel(key, secondary: true),
+      onSecondaryContainer: ink(key),
+      surface: bg,
+      onSurface: fg,
+      onSurfaceVariant:
+          dark ? const Color(0xFFD0CCC4) : const Color(0xFF565B55),
+      surfaceContainerHighest: dark
+          ? Color.alphaBlend(Colors.white.withValues(alpha: .07), bg)
+          : panel(key).withValues(alpha: .5),
+      outline: dark ? const Color(0xFFB5B9B1) : const Color(0xFF62685F),
+      outlineVariant: dark ? const Color(0xFF556055) : panel(key),
+    );
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: cs,
-      scaffoldBackgroundColor: backgroundForKey(key, Brightness.light),
-
+      extensions: [ThemeIdentity(key)],
+      scaffoldBackgroundColor: bg,
+      textTheme: ThemeData(brightness: brightness)
+          .textTheme
+          .apply(bodyColor: fg, displayColor: fg)
+          .copyWith(
+              titleLarge: TextStyle(
+                  fontSize: 23, fontWeight: FontWeight.w800, color: fg),
+              titleMedium: TextStyle(
+                  fontSize: 17, fontWeight: FontWeight.w700, color: fg)),
       appBarTheme: AppBarTheme(
-        centerTitle: true,
-        backgroundColor:
-            backgroundForKey(key, Brightness.light).withOpacity(0.0),
-        foregroundColor: cs.onSurface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-
-      // Cards do Material ficam neutros; o "glass" mesmo é no nosso widget
+          backgroundColor: bg,
+          foregroundColor: fg,
+          centerTitle: false,
+          elevation: 0,
+          scrolledUnderElevation: 0),
       cardTheme: CardThemeData(
-        elevation: 0,
-        color: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      ),
-
-      dividerTheme:
-          DividerThemeData(color: cs.outlineVariant.withOpacity(0.35)),
-
+          color: cs.surfaceContainerHighest,
+          elevation: 0,
+          shape: shape,
+          margin: const EdgeInsets.only(bottom: 12)),
+      dialogTheme: DialogThemeData(backgroundColor: bg, shape: shape),
+      bottomSheetTheme: BottomSheetThemeData(
+          backgroundColor: bg, showDragHandle: true, shape: shape),
+      dividerTheme: DividerThemeData(color: cs.outlineVariant),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        ),
-      ),
-
+          style: FilledButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)))),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: cs.surfaceContainerHighest.withOpacity(0.55),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: cs.outlineVariant.withOpacity(0.35)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: cs.outlineVariant.withOpacity(0.35)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide:
-              BorderSide(color: cs.primary.withOpacity(0.65), width: 1.2),
-        ),
-      ),
+          filled: true,
+          fillColor: cs.surfaceContainerHighest,
+          contentPadding: const EdgeInsets.all(16),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16))),
+      navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: bg, indicatorColor: cs.primaryContainer),
     );
   }
+}
 
-  static ThemeData _darkSeed(String key) {
-    final seed = primaryForKey(key);
-    final cs =
-        ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: cs,
-      scaffoldBackgroundColor: backgroundForKey(key, Brightness.dark),
-      appBarTheme: AppBarTheme(
-        centerTitle: true,
-        backgroundColor:
-            backgroundForKey(key, Brightness.dark).withOpacity(0.0),
-        foregroundColor: cs.onSurface,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        color: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      ),
-      dividerTheme:
-          DividerThemeData(color: cs.outlineVariant.withOpacity(0.22)),
-    );
-  }
+class ThemeIdentity extends ThemeExtension<ThemeIdentity> {
+  final String key;
+  const ThemeIdentity(this.key);
+  @override
+  ThemeIdentity copyWith({String? key}) => ThemeIdentity(key ?? this.key);
+  @override
+  ThemeIdentity lerp(covariant ThemeIdentity? other, double t) =>
+      t < .5 ? this : other ?? this;
 }

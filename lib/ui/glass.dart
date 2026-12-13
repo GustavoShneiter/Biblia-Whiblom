@@ -35,31 +35,10 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final decoration = BoxDecoration(
       borderRadius: borderRadius,
-      gradient: useGradient && gradientColors != null
-          ? LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: gradientColors!,
-            )
-          : null,
-      color:
-          (!useGradient) ? Colors.white.withValues(alpha: tintOpacity) : null,
-      border: Border.all(
-        color: cs.outlineVariant.withValues(alpha: isDark ? 0.18 : 0.28),
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          blurRadius: 18,
-          spreadRadius: 0,
-          offset: const Offset(0, 10),
-          color: Colors.black.withValues(alpha: isDark ? 0.22 : 0.08),
-        ),
-      ],
+      color: cs.surfaceContainerHighest,
+      border: Border.all(color: cs.outlineVariant),
     );
 
     final content = DecoratedBox(
@@ -73,12 +52,7 @@ class GlassCard extends StatelessWidget {
     final card = RepaintBoundary(
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: enableBackdropFilter
-            ? BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
-                child: content,
-              )
-            : content,
+        child: content,
       ),
     );
 
