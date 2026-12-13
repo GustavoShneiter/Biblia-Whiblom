@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 
 import '../data/bible_loader.dart';
 import '../data/book_names.dart';
 import 'reader_page.dart';
+import 'theme_art.dart';
 
 class NotesPage extends StatefulWidget {
   const NotesPage({super.key});
@@ -86,7 +87,7 @@ class _NotesPageState extends State<NotesPage> {
     if (keys.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Notas')),
-        body: const Center(child: Text('Nenhuma nota ainda.')),
+        body: const ThemeEmpty('Nenhuma nota ainda.'),
       );
     }
 
@@ -133,7 +134,8 @@ class _NotesPageState extends State<NotesPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ReaderPage(data: d, book: book, chapter: chapter),
+                    builder: (_) =>
+                        ReaderPage(data: d, book: book, chapter: chapter),
                   ),
                 );
               },

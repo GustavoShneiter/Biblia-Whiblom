@@ -2,7 +2,7 @@ name: biblia_app
 description: Bíblia da Whiblom
 publish_to: "none"
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -27,6 +27,8 @@ dependencies:
   firebase_crashlytics: ^5.2.6
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
@@ -39,6 +41,7 @@ flutter:
     - assets/biblia/
     - assets/daily/
     - assets/branding/
+    - assets/themes/
 
 flutter_launcher_icons:
   android: true

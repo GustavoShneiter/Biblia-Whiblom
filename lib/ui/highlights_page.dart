@@ -4,6 +4,7 @@ import 'package:hive/hive.dart';
 import '../data/bible_loader.dart';
 import '../data/book_names.dart';
 import 'reader_page.dart';
+import 'theme_art.dart';
 
 class HighlightsPage extends StatefulWidget {
   const HighlightsPage({super.key});
@@ -90,12 +91,7 @@ class _HighlightsPageState extends State<HighlightsPage> {
     if (keys.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('Marcados')),
-        body: const Center(
-          child: Text(
-            'Nenhum versiculo marcado ainda.',
-            style: TextStyle(fontSize: 16),
-          ),
-        ),
+        body: const ThemeEmpty('Nenhum versículo marcado ainda.'),
       );
     }
 

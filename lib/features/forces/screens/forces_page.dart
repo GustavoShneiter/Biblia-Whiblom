@@ -58,19 +58,8 @@ class _ForcesPageState extends State<ForcesPage> {
         (settings.get(AppTheme.kThemeKey) ?? AppTheme.brownWhite).toString();
     final primary = AppTheme.primaryForKey(themeKey);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = isDark
-        ? BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                primary.withValues(alpha: 0.26),
-                const Color(0xFF0B0F19),
-                primary.withValues(alpha: 0.16),
-              ],
-            ),
-          )
-        : const BoxDecoration(color: Colors.white);
+    final background =
+        BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor);
     final lightGlassGradient = [
       Colors.white.withValues(alpha: 0.78),
       primary.withValues(alpha: 0.16),
