@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "877658150237",
+    "project_id": "biblia-whiblom-dev",
+    "storage_bucket": "biblia-whiblom-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:877658150237:android:d296adc6085f52b28ec4b4",
+        "android_client_info": {
+          "package_name": "br.com.whiblom.biblia"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "877658150237-3hq03pa1e1rrobv4nseev8g1jv5b1uee.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "br.com.whiblom.biblia",
+            "certificate_hash": "c8b5313e3cc18b5f2d9e374ab5b70bed29a5031e"
+          }
+        },
+        {
+          "client_id": "877658150237-k76cp7fe3f0uh1dq8t1bp7lnj95elqsc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDp9x0xZeDgEBYFkpXll3xBusHkOxicL_s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "877658150237-k76cp7fe3f0uh1dq8t1bp7lnj95elqsc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
